@@ -27,14 +27,18 @@ export default function ContractGenerator() {
         // Lấy nội dung text thô của file Word
         const docText = zip.file("word/document.xml")?.asText() || "";
 
+        // Loại bỏ các thẻ XML (ví dụ <w:t>) để lấy nội dung text thực tế, 
+        // vì Word có thể chèn thẻ XML vào giữa các ký tự của biến (vd: {</w:t><w:t>Ten_Bien})
+        const cleanText = docText.replace(/<[^>]+>/g, "");
+
         // Dùng Regex để tìm tất cả các chuỗi nằm trong ngoặc nhọn, ví dụ: {SpeakerName}
-        // Giả sử tên biến chỉ chứa chữ cái, số và dấu gạch dưới
-        const regex = /\{([a-zA-Z0-9_]+)\}/g;
+        // Chấp nhận nhiều loại ký tự hơn để hỗ trợ tiếng Việt, khoảng trắng, các dấu . - :
+        const regex = /\{([^{}]+)\}/g;
         let match;
         const tags = new Set<string>(); // Dùng Set để loại bỏ các thẻ trùng lặp
 
-        while ((match = regex.exec(docText)) !== null) {
-          tags.add(match[1]);
+        while ((match = regex.exec(cleanText)) !== null) {
+          tags.add(match[1].trim());
         }
 
         const tagsArray = Array.from(tags);
